@@ -2,24 +2,20 @@
 #include <CLI/CLI.hpp>
 #include <print>
 #include "setup.hpp"
-
-struct package_details { 
-  std::string package_name; 
-  std::string git_repo_url; 
-  std::string git_repo_tag;
-  std::string hash; 
-};
+#include "package_add.hpp"
+#include "sqlite3.h"
 
 int main(int argc, char** argv) {
   if(!create_sqlite_db()) {
     std::println("database creation failed btw");
   }
+  sqlite3* db = db_load();
   std::println("hi lol");
   CLI::App app{"ZPM - A New Package manager for git!"};
   app.require_subcommand(1);
 
   bool verbose = false; 
-  app.add_flag("-v,--verbose", verbose, "Enables verbose options globallyt");
+  app.add_flag("-v,--verbose", verbose, "Enables verbose output.");
 
   // Now we go to main shit. 
   // Requited flags: 
@@ -29,7 +25,10 @@ int main(int argc, char** argv) {
   package->require_subcommand(1); 
 
   auto* package_create = package->add_subcommand("create", "Adds/Creates a package."); 
-  auto* package_delete = package->add_subcommand("delete", "Deletes a package"); 
+  auto* package_delete = package->add_subcommand("delete", "Deletes a package");
+
+  package_create->add_option("-t,--tag", p.git_repo_tag, "Version of package");
+  package_create->add_option("-u,--url", p.git_repo_url, "URL for package"); 
   
   // project related 
   auto* new_proj = app.add_subcommand("create", "Create a project"); 
@@ -42,7 +41,19 @@ int main(int argc, char** argv) {
 
   if(*package) { 
     if(*package_create) {
-      std::println("Create package... {}", p.package_name); 
+      std::println("Create package... {}", p.package_name);
+
+      git_libgit2_init();
+      if (clone_git_to_cache(p.git_repo_url, p.git_repo_tag, p.package_name) != 0) {
+        git_libgit2_shutdown();
+        sqlite3_close(db);
+        return 1;
+      }
+
+      add_package_to_stor(p, &db);
+
+      git_libgit2_shutdown();
+      std::println("package created with hash {}", p.hash);
     }
     else if(*package_delete) {
       std::println("Are you sure to delete {}?", p.package_name); 
@@ -50,4 +61,8 @@ int main(int argc, char** argv) {
       std::cin >> i;
     }
   }
+
+  sqlite3_close(db);
+
+  return 0;
 }

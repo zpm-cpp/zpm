@@ -1,27 +1,47 @@
 // setup for the first time ig... 
-#include <exception>
-#include <sqlite3.h>
+#include "setup.hpp"
+
+#include <filesystem>
 #include <platform_folders.h>
-#include <stdexcept>
 #include <print>
+#include <sqlite3.h>
+#include <string>
 
 bool create_sqlite_db() { 
- sqlite3* db = nullptr;
- char* err_msg = nullptr; // sure do love nullptr 
- int rc = sqlite3_open(std::string(sago::getConfigHome() + "/zpm-cpp/package_db.sqlite").c_str(), &db);
- if(rc != SQLITE_OK) {
-   sqlite3_close(db);
-   throw std::runtime_error("Unable to create package database!");
- }
+  namespace fs = std::filesystem;
 
- const char* sql = 
-   "CREATE TABLE IF NOT EXIST packages(hash VARCHAR(48) PRIMARY KEY, package_name TEXT NOT NULL, git_repo_url TEXT, tag VARCHAR(10));";
- rc = sqlite3_exec(db, sql, nullptr, nullptr, &err_msg); 
- if(rc != SQLITE_OK) {
-   std::println("SQLite Error. Cant create table. check code again!");
-   return 1;
- }
+  const fs::path config_dir = fs::path(sago::getConfigHome()) / "zpm-cpp";
+  std::error_code ec;
+  fs::create_directories(config_dir, ec);
+  if (ec) {
+    std::println("Failed to create config directory '{}': {}", config_dir.string(), ec.message());
+    return false;
+  }
 
- sqlite3_close(db);
- return 0;
+  const fs::path db_path = config_dir / "package_db.sqlite";
+
+  sqlite3* db = nullptr;
+  char* err_msg = nullptr; // sure do love nullptr 
+  int rc = sqlite3_open(db_path.string().c_str(), &db);
+  if (rc != SQLITE_OK) {
+    std::println("SQLite open error: {}", db ? sqlite3_errmsg(db) : "unknown error");
+    if (db) {
+      sqlite3_close(db);
+    }
+    return false;
+  }
+
+  const char* sql = 
+    "CREATE TABLE IF NOT EXISTS packages(hash VARCHAR(48) PRIMARY KEY, package_name TEXT NOT NULL, git_repo_url TEXT, tag VARCHAR(10));"; // IF NOT EXISTS and not IF NOT EXIST. idfk why it is 
+                                                                                                                                        // fucking up... 
+  rc = sqlite3_exec(db, sql, nullptr, nullptr, &err_msg); 
+  if (rc != SQLITE_OK) {
+    std::println("SQLite error creating table: {}", err_msg ? err_msg : "unknown error");
+    sqlite3_free(err_msg);
+    sqlite3_close(db);
+    return false;
+  }
+
+  sqlite3_close(db);
+  return true;
 }

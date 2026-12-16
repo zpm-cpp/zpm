@@ -48,6 +48,7 @@ find_package(OpenSSL REQUIRED) # OpenSSL::Crypto
 find_package(ZLIB REQUIRED) # ZLIB::ZLIB 
 find_package(libgit2 REQUIRED) # libgit2::libgit2package 
 find_package(CURL REQUIRED) # CURL::libcurl
+find_package(LibArchive REQUIRED)  # LibArchive::LibArchive
 
 # and then fetch online 
 
@@ -69,6 +70,8 @@ FetchContent_MakeAvailable(PlatformFolders) # sago::platform_folders
 set(SOURCES 
   src/main.cpp
   src/setup.cpp
+  src/package_add.cpp
+  src/pkgcompression.cpp
 )
 
 add_executable(zpm ${SOURCES})
@@ -79,6 +82,7 @@ target_link_libraries(
   OpenSSL::SSL 
   sqlite3 
   ZLIB::ZLIB 
+  LibArchive::LibArchive
   libgit2::libgit2package 
   CURL::libcurl 
   CLI11::CLI11 

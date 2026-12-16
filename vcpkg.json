@@ -2,6 +2,10 @@
   "dependencies": [
     "libgit2",
     "zlib",
-    "curl"
+    "curl",
+    {
+      "name": "libarchive",
+      "default-features": false
+    }
   ]
 }
