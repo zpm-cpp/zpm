@@ -4,6 +4,7 @@
 #include "setup.hpp"
 #include "package_add.hpp"
 #include "sqlite3.h"
+#include "make_project.hpp"
 
 int main(int argc, char** argv) {
   if(!create_sqlite_db()) {
@@ -60,6 +61,12 @@ int main(int argc, char** argv) {
       char i;
       std::cin >> i;
     }
+  }
+  else if (*new_proj) {
+    if(lib == true)
+      std::println("Not supported library creation");
+
+    create_project(proj_create_name.c_str());
   }
 
   sqlite3_close(db);

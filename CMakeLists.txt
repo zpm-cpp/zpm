@@ -72,6 +72,7 @@ set(SOURCES
   src/setup.cpp
   src/package_add.cpp
   src/pkgcompression.cpp
+  src/make_project.cpp
 )
 
 add_executable(zpm ${SOURCES})
