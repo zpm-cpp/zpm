@@ -1,5 +1,6 @@
 // hi lol
 #include <CLI/CLI.hpp>
+#include <complex>
 #include <print>
 #include "setup.hpp"
 #include "package_add.hpp"
@@ -36,7 +37,13 @@ int main(int argc, char** argv) {
   bool lib = false;
   std::string proj_create_name;
   new_proj->add_option("name", proj_create_name);
-  new_proj->add_flag("--library", lib, "Make this project as a library"); 
+  new_proj->add_flag("--library", lib, "Make this project as a library");
+
+  // use zpm 
+  auto* zpm_use = app.add_subcommand("init", "Initialize zpm into project"); 
+  zpm_use->add_option("name", proj_create_name);
+
+  // add a dependency
 
   CLI11_PARSE(app, argc, argv);
 
@@ -66,7 +73,7 @@ int main(int argc, char** argv) {
     if(lib == true)
       std::println("Not supported library creation");
 
-    create_project(proj_create_name.c_str());
+    create_project(proj_create_name.c_str()); // cause c-strings are tastier than std::strings :P 
   }
 
   sqlite3_close(db);
