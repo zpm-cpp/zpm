@@ -10,15 +10,15 @@ jobs:
   job: 
     name: ${{ matrix.os }}-${{ github.workflow}}
     runs-on: ${{ matrix.os }}
-    stratergy: 
+  stratergy: 
       fail-fast: false 
       matrix: 
         os: [ubuntu-24.04, macos-15, windows-2022]
-    env: 
+  env: 
       _VCPKG_: ${{ github.workspace }}/vcpkg 
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg/bincache
       VCPKG_BINARY_SOURCES: 'clear;x-gha,readwrite'
-    steps: 
+  steps: 
       - uses: actions/github-script@v7
         with: 
           script: |
